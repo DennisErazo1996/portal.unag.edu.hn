@@ -101,30 +101,34 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     const body = await request.json();
-    const { messages, provider = 'openai' } = body as { 
-      messages?: ChatMessage[]; 
+    const { messages: rawMessages, provider = 'openai' } = body as {
+      messages?: ChatMessage[];
       provider?: ProviderType;
     };
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!rawMessages || !Array.isArray(rawMessages) || rawMessages.length === 0) {
       return new Response(JSON.stringify({ error: 'Messages are required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    // Validate message count and content length
-    if (messages.length > MAX_MESSAGES) {
+    if (rawMessages.some((m) => typeof m?.content !== 'string')) {
       return new Response(
-        JSON.stringify({ error: `Message history exceeds the ${MAX_MESSAGES}-message limit.` }),
+        JSON.stringify({ error: 'Each message must have text content.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    const oversized = messages.some(
-      (m) => typeof m.content !== 'string' || m.content.length > MAX_MESSAGE_LENGTH
-    );
-    if (oversized) {
+    // El historial viene del localStorage del cliente y crece con el tiempo
+    // (y las respuestas del asistente pueden ser largas): se recorta en vez de rechazar.
+    const messages = rawMessages
+      .slice(-MAX_MESSAGES)
+      .map((m) => (m.role === 'assistant' ? { ...m, content: m.content.slice(0, MAX_MESSAGE_LENGTH * 3) } : m));
+
+    // El mensaje nuevo del usuario sí debe respetar el límite
+    const last = messages[messages.length - 1];
+    if (last.role === 'user' && last.content.length > MAX_MESSAGE_LENGTH) {
       return new Response(
         JSON.stringify({ error: `Each message must be under ${MAX_MESSAGE_LENGTH} characters.` }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }

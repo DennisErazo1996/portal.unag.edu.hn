@@ -74,10 +74,10 @@ async function createGeminiCompletion(config: ProviderConfig): Promise<string> {
 
 // OpenRouter free tier — race all models in parallel, use fastest successful response
 const OPENROUTER_FREE_MODELS = [
-  'nvidia/nemotron-3-super-120b-a12b:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'baidu/ernie-5.5-flash-preview:free',
   'google/gemma-4-31b-it:free',
-  'openai/gpt-oss-120b:free',
-  'nvidia/nemotron-3-nano-30b-a3b:free',
+  'google/gemma-4-26b-a4b-it:free',
 ];
 
 async function createDeepSeekCompletion(config: ProviderConfig): Promise<string> {

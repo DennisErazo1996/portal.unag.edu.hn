@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Settings, ChevronRight } from 'lucide-react';
+import { Sun, Moon, Settings, ChevronRight, Snowflake } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { readSnowPreference, saveSnowPreference, SNOW_EVENT } from '@/lib/christmas';
 
 type Language = 'es' | 'en';
 
@@ -8,6 +9,28 @@ export default function AccessibilityDock() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [language, setLanguage] = useState<Language>('es');
+  const [isChristmas, setIsChristmas] = useState(false);
+  const [snowOn, setSnowOn] = useState(true);
+
+  // La nieve solo se ofrece en temporada navideña: <ChristmasTheme /> marca <html class="christmas">
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsChristmas(root.classList.contains('christmas'));
+
+    sync();
+    setSnowOn(readSnowPreference());
+
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+
+    const onSnowChange = (e: Event) => setSnowOn((e as CustomEvent<boolean>).detail);
+    window.addEventListener(SNOW_EVENT, onSnowChange);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(SNOW_EVENT, onSnowChange);
+    };
+  }, []);
 
   // Initialize theme from localStorage
   useEffect(() => {
@@ -141,6 +164,22 @@ export default function AccessibilityDock() {
           >
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+
+          {/* Snow toggle (solo en temporada navideña) */}
+          {isChristmas && (
+            <button
+              onClick={() => saveSnowPreference(!snowOn)}
+              className={cn(
+                "w-8 h-8 rounded-full flex items-center justify-center text-white hover:text-white hover:bg-unag-green transition-all duration-200",
+                !snowOn && "opacity-50"
+              )}
+              aria-pressed={snowOn}
+              aria-label={snowOn ? "Desactivar la nieve" : "Activar la nieve"}
+              title={snowOn ? "Desactivar la nieve" : "Activar la nieve"}
+            >
+              <Snowflake size={18} />
+            </button>
+          )}
 
           {/* Collapse indicator */}
           <ChevronRight size={14} className="text-white ml-1" />

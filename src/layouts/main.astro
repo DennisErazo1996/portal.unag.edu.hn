@@ -17,6 +17,7 @@ import AccessibilityDock from "@/components/react/AccessibilityDock";
 import EstadisticasButton from "@/components/astro/estadisticas-button.astro";
 import ScrollToTop from "@/components/astro/scroll-to-top.astro";
 import PopUpDasaace from "@/components/react/PopUpDasaace";
+import ChristmasTheme from "@/components/react/ChristmasTheme";
 
 const { content } = Astro.props;
 
@@ -107,6 +108,7 @@ const {
 	</main>
 	
 	<PopUpDasaace client:only />
+	<ChristmasTheme client:only="react" />
 	<Chatbot client:load />
 	<AccessibilityDock client:load />
 	<!-- <EstadisticasButton /> -->

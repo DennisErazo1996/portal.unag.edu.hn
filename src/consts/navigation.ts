@@ -86,7 +86,6 @@ const NAV_ITEMS: NavItem[] = [
           { type: 'link', label: 'Mistruck', href: '/organizacion/sedes-regionales/mistruck/' },
         ],
       },
-      { type: 'link', label: 'Junta de Dirección Universitaria', href: '/organizacion/junta-de-direccion-universitaria/' },
       { type: 'link', label: 'Organigrama', href: 'https://sys.unag.edu.hn/organigrama_unag' },
     ],
   },
@@ -162,6 +161,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'JDU',
     icon: 'Landmark',
     children: [
+      { type: 'link', label: 'Acerca de', href: '/organizacion/junta-de-direccion-universitaria/' },
       { type: 'link', label: 'Actas de Reuniones', href: '/junta-de-direccion-universitaria/actas-de-reuniones' },
     ],
   },

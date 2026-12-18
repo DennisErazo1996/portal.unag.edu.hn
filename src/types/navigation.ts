@@ -4,6 +4,7 @@ export type NavLink = {
   href: string;
   target?: string;
   icon?: string;
+  description?: string;
 };
 
 export type NavGroup = {
@@ -15,6 +16,8 @@ export type NavGroup = {
 export type NavDropdown = {
   type: 'dropdown';
   label: string;
+  /** Nombre completo, cuando la etiqueta es una sigla */
+  title?: string;
   icon?: string;
   children: (NavLink | NavGroup)[];
 };

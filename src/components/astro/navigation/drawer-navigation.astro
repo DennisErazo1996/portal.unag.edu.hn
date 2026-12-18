@@ -17,9 +17,7 @@ import {
 } from "@lucide/astro";
 import { Image } from "astro:assets";
 import logoUnagBlanco from "@assets/img/logo-unag-blanco.png";
-import NAV_ITEMS from '@/consts/navigation';
-import type { NavDropdown } from '@/types/navigation';
-import carreras from "@/consts/carreras";
+import { NAV_SECTIONS, isLinkActive, isNavActive } from '@/lib/navigation';
 
 const ICON_MAP = {
   Home, Newspaper, Info, Building2, Server,
@@ -32,12 +30,15 @@ function getIcon(name: string | undefined): IconName | null {
   if (!name || !(name in ICON_MAP)) return null;
   return name as IconName;
 }
+
+const { pathname } = Astro.url;
+const ACTIVE_CLASS = 'text-unag-yellow font-semibold';
 ---
 
 <section class="text-white text-[12px]">
   <div
     id="mobile-overlay"
-    class="fixed inset-0 bg-black/50 opacity-0 invisible transition-all duration-300"
+    class="z-[9998] fixed inset-0 bg-black/50 opacity-0 invisible transition-all duration-300"
   >
   </div>
 
@@ -57,12 +58,12 @@ function getIcon(name: string | undefined): IconName | null {
           class="w-35"
         />
       </a>
-      <button id="menu-close" class="hover:text-unag-yellow transition-colors">
+      <button id="menu-close" aria-label="Cerrar menú" class="hover:text-unag-yellow transition-colors">
         <X size={24} />
       </button>
     </div>
     <ul class="flex flex-col p-4 gap-1 overflow-y-auto max-h-[calc(100vh-100px)] text-white">
-      {NAV_ITEMS.map((item) => {
+      {NAV_SECTIONS.map((item) => {
         const iconName = getIcon(item.icon);
         const IconComponent = iconName ? ICON_MAP[iconName] : null;
 
@@ -72,7 +73,11 @@ function getIcon(name: string | undefined): IconName | null {
               <a
                 href={item.href}
                 target={item.target}
-                class="flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-unag-green/30 hover:text-unag-yellow transition-all font-medium"
+                aria-current={isLinkActive(item.href, pathname) ? 'page' : undefined}
+                class:list={[
+                  'flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-unag-green/30 hover:text-unag-yellow transition-all font-medium',
+                  isLinkActive(item.href, pathname) && ACTIVE_CLASS,
+                ]}
               >
                 {IconComponent && <IconComponent size={20} />}
                 <span>{item.label}</span>
@@ -81,55 +86,59 @@ function getIcon(name: string | undefined): IconName | null {
           );
         }
 
-        if (item.type === 'carreras') {
-          return (
-            <li>
-              <button class="mobile-dropdown-toggle w-full flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-unag-green/30 hover:text-unag-yellow transition-all font-medium">
-                <div class="flex items-center gap-3">
-                  {IconComponent && <IconComponent size={20} />}
-                  <span>Carreras</span>
-                </div>
-                <ChevronDown size={18} class="transition-transform duration-300" />
-              </button>
-              <ul class="mobile-dropdown-content max-h-0 overflow-hidden transition-all duration-300 ease-out">
-                {carreras.map((carrera) => (
-                  <li>
-                    <a href={carrera.link} class="block py-2 pl-11 hover:text-unag-yellow transition-colors">
-                      {carrera.nombre}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        }
+        const active = isNavActive(item, pathname);
 
-        const dropdown = item as NavDropdown;
         return (
           <li>
-            <button class="mobile-dropdown-toggle w-full flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-unag-green/30 hover:text-unag-yellow transition-all font-medium">
+            <button
+              class:list={[
+                'mobile-dropdown-toggle w-full flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-unag-green/30 hover:text-unag-yellow transition-all font-medium',
+                active && ACTIVE_CLASS,
+              ]}
+            >
               <div class="flex items-center gap-3">
                 {IconComponent && <IconComponent size={20} />}
-                <span>{dropdown.label}</span>
+                <span>{item.label}</span>
               </div>
-              <ChevronDown size={18} class="transition-transform duration-300" />
+              <ChevronDown size={18} class:list={['transition-transform duration-300', active && 'rotate-180']} />
             </button>
-            <ul class="mobile-dropdown-content max-h-0 overflow-hidden transition-all duration-300 ease-out">
-              {dropdown.children.map((child) => {
+            <ul
+              class:list={[
+                'mobile-dropdown-content overflow-hidden transition-all duration-300 ease-out',
+                active ? 'max-h-[1000px]' : 'max-h-0',
+              ]}
+            >
+              {item.children.map((child) => {
+                const childActive = isNavActive(child, pathname);
+
                 if (child.type === 'group') {
                   return (
                     <li>
-                      <button class="mobile-submenu-toggle w-full flex items-center justify-between py-2 pl-11 hover:text-unag-yellow transition-colors">
+                      <button
+                        class:list={[
+                          'mobile-submenu-toggle w-full flex items-center justify-between py-2 pl-11 hover:text-unag-yellow transition-colors',
+                          childActive && ACTIVE_CLASS,
+                        ]}
+                      >
                         <span>{child.title}</span>
-                        <ChevronDown size={14} class="transition-transform duration-300" />
+                        <ChevronDown size={14} class:list={['transition-transform duration-300', childActive && 'rotate-180']} />
                       </button>
-                      <ul class="mobile-submenu-content max-h-0 overflow-hidden transition-all duration-300 ease-out">
+                      <ul
+                        class:list={[
+                          'mobile-submenu-content overflow-hidden transition-all duration-300 ease-out',
+                          childActive ? 'max-h-[500px]' : 'max-h-0',
+                        ]}
+                      >
                         {child.children.map((link) => (
                           <li>
                             <a
                               href={link.href}
                               target={link.target}
-                              class="block py-1.5 pl-16 hover:text-unag-yellow transition-colors"
+                              aria-current={isLinkActive(link.href, pathname) ? 'page' : undefined}
+                              class:list={[
+                                'block py-1.5 pl-16 hover:text-unag-yellow transition-colors',
+                                isLinkActive(link.href, pathname) && ACTIVE_CLASS,
+                              ]}
                             >
                               {link.label}
                             </a>
@@ -144,7 +153,11 @@ function getIcon(name: string | undefined): IconName | null {
                     <a
                       href={child.href}
                       target={child.target}
-                      class="block py-2 pl-11 hover:text-unag-yellow transition-colors"
+                      aria-current={childActive ? 'page' : undefined}
+                      class:list={[
+                        'block py-2 pl-11 hover:text-unag-yellow transition-colors',
+                        childActive && ACTIVE_CLASS,
+                      ]}
                     >
                       {child.label}
                     </a>
@@ -224,4 +237,31 @@ function getIcon(name: string | undefined): IconName | null {
       });
     });
   });
+</script>
+
+<script>
+  const menuClose = document.getElementById('menu-close');
+  const drawer = document.getElementById('mobile-drawer');
+  const overlay = document.getElementById('mobile-overlay');
+
+  function openDrawer() {
+    drawer?.classList.remove('-translate-x-full');
+    overlay?.classList.remove('opacity-0', 'invisible');
+    overlay?.classList.add('opacity-100', 'visible');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    drawer?.classList.add('-translate-x-full');
+    overlay?.classList.add('opacity-0', 'invisible');
+    overlay?.classList.remove('opacity-100', 'visible');
+    document.body.style.overflow = '';
+  }
+
+  // Delegado: el botón vive en Navbar.tsx y React lo hidrata después
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('#menu-toggle')) openDrawer();
+  });
+  menuClose?.addEventListener('click', closeDrawer);
+  overlay?.addEventListener('click', closeDrawer);
 </script>

@@ -24,10 +24,16 @@
   opacity: 1;
 }
 
-/* En móvil el logo es blanco y necesita un tinte oscuro para leerse */
-@media (width < 64rem) {
-  #header-section::before {
-    background-color: color-mix(in srgb, var(--color-unag-dark-green) 70%, transparent);
+/* El borde izquierdo del menú es el negativo de la cápsula del logo (radio 44px),
+   con 8px de separación. Las medidas dependen del alto de 64px de la barra */
+@media (width >= 80rem) {
+  .navbar-surface {
+    left: calc(var(--logo-width) + 2 * var(--logo-pad) - 44px);
+    --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='64'%3E%3Cpath d='M60 0Q52 0 52 8V20A52 52 0 0 1 35.5 58Q29.1 64 40 64H80V0Z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--edge) 0 0 / 80px 64px no-repeat,
+      linear-gradient(#000 0 0) 79px 0 / calc(100% - 79px) 100% no-repeat;
+    mask: var(--edge) 0 0 / 80px 64px no-repeat,
+      linear-gradient(#000 0 0) 79px 0 / calc(100% - 79px) 100% no-repeat;
   }
 }
 

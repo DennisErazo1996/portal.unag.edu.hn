@@ -1,15 +1,19 @@
 ---
 import '@/styles/header.css';
+import { getImage } from "astro:assets";
 import { MapPin, Mail, LogIn } from "@lucide/astro";
 
 import AdmisionesIcon from "@assets/icons/admisiones-icon.astro";
 import CalendarioAcademicoIcon from "@/assets/icons/calendario-academico-icon.astro";
-import Navigation from "@/components/astro/navigation.astro";
+import logoUnagBlanco from "@assets/img/logo-unag-blanco.png";
+import Navbar from "@/components/react/navbar/Navbar";
 import DrawerNavigation from '@/components/astro/navigation/drawer-navigation.astro';
 
+// Al doble del ancho mostrado, para pantallas de alta densidad
+const logo = await getImage({ src: logoUnagBlanco, width: 256 });
 ---
 
-<section id="header-section" class="text-[12px] z-10 fixed w-full">
+<section id="header-section" class="text-[12px] z-40 fixed w-full">
   <header class="flex flex-col lg:flex-row justify-between w-full">
 
     <div class="flex bg-unag-dark-green text-white w-full lg:w-fit h-fit py-2 px-3 gap-4">
@@ -59,7 +63,11 @@ import DrawerNavigation from '@/components/astro/navigation/drawer-navigation.as
     </div>
   </header>
 
-  <Navigation />
+  <Navbar
+    client:load
+    currentPath={Astro.url.pathname}
+    logo={{ src: logo.src, width: logo.attributes.width, height: logo.attributes.height }}
+  />
  
 </section>
 

@@ -7,6 +7,7 @@ import NoticiasSection from "@/components/react/NoticiasSection";
 
 import { getAllComunicados } from "@/lib/strapi-comunicados";
 import { Image } from "astro:assets";
+import { Award, ArrowRight, Sprout } from "@lucide/astro";
 
 import imgEstudio from "@assets/img/estudio.png";
 import imgTrabajo from "@assets/img/trabajo.png";
@@ -135,7 +136,7 @@ const añosDesdesFundacion = añoActual - añoFundacion;
 			
 			<div class="flex flex-col items-center text-center mb-16">
 				<div class="inline-flex items-center gap-2 bg-unag-green/10 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
-					<div class="w-2 h-2 bg-unag-green rounded-full animate-pulse"></div>
+					<Award class="w-4 h-4 text-unag-green" />
 					<p class="text-sm font-semibold text-unag-dark-green dark:text-white">Oferta Académica</p>
 				</div>
 				<h2 class="text-4xl md:text-5xl lg:text-5xl font-black text-unag-dark-green dark:text-unag-green mb-4 leading-none">
@@ -301,33 +302,26 @@ const añosDesdesFundacion = añoActual - añoFundacion;
 				</div>
 
 				<div class="lg:col-span-4 md:col-span-2 relative group">
-					<div class="relative h-[280px] rounded-2xl overflow-hidden shadow-lg bg-unag-dark-green flex items-center justify-center">
-						
-						<div class="absolute inset-0 opacity-5">
-							<svg class="w-full h-full" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-								<pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-									<circle cx="5" cy="5" r="1" fill="white"/>
-								</pattern>
-								<rect width="100" height="100" fill="url(#grid)"/>
-							</svg>
-						</div>
-						
-						<div class="relative text-center p-8 space-y-4">
-							<div class="flex justify-center mb-4">
-								<div class="bg-unag-green/20 p-4 rounded-2xl">
-									<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-									</svg>
-								</div>
-							</div>
-							<h4 class="text-2xl lg:text-3xl font-black text-white leading-none uppercase">
-								Matricúlate en la UNAG
-							</h4>
-							<p class="text-xl text-unag-light-green font-bold leading-none">
-								Y Crece
-							</p>
-						</div>
-					</div>
+					<a
+						href="/admisiones/procesos-de-admision/"
+						class="relative h-[280px] rounded-2xl overflow-hidden shadow-lg bg-unag-dark-green flex flex-col justify-between p-7 group/cta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-unag-light-green"
+					>
+						<p class="text-3xl lg:text-4xl font-black text-white leading-[1.05] uppercase">
+							Matricúlate en la UNAG<span class="text-unag-light-green"> y crece</span>
+						</p>
+
+						<Sprout
+							size={112}
+							stroke-width={1.25}
+							aria-hidden="true"
+							class="absolute right-6 bottom-5 text-unag-light-green/60 transition-transform duration-300 group-hover/cta:scale-105 group-hover/cta:-rotate-3"
+						/>
+
+						<span class="relative inline-flex w-fit items-center gap-2 bg-white text-unag-dark-green font-bold text-sm px-6 py-3 rounded-full transition-colors duration-200 group-hover/cta:bg-unag-light-green">
+							Ver admisiones
+							<ArrowRight size={16} class="transition-transform duration-200 group-hover/cta:translate-x-1" />
+						</span>
+					</a>
 				</div>
 
 			</div>

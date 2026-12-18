@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, GraduationCap } from "lucide-react";
 
 import carreras from "@/consts/carreras";
 import stats from "@/consts/estadisticas";
@@ -132,7 +132,7 @@ export default function CarrerasSection() {
       {/* Encabezado */}
       <div className="max-w-6xl mx-auto px-4 py-10">
         <div className="inline-flex items-center gap-2 bg-unag-green/10 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
-					<div className="w-2 h-2 bg-unag-green rounded-full animate-pulse"></div>
+					<GraduationCap className="w-4 h-4 text-unag-green" />
 					<p className="text-sm font-semibold text-unag-dark-green dark:text-white">{t.badge}</p>
 				</div>
         <h2 className="text-3xl md:text-4xl font-extrabold text-green-900 dark:text-unag-green mb-2 leading-none">

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
-import { ArrowUpRight, MoveRight } from "lucide-react";
+import { ArrowUpRight, Megaphone, MoveRight } from "lucide-react";
 
 const translations = {
   es: {
@@ -105,7 +105,7 @@ export default function ComunicadosSection({
         <div className="flex items-center justify-between mb-12">
           <div>
             <div className="inline-flex items-center gap-2 bg-unag-green/10 dark:bg-unag-green/30 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
-              <div className="w-2 h-2 bg-unag-green rounded-full animate-pulse"></div>
+              <Megaphone className="w-4 h-4 text-unag-green" />
               <p className="text-sm font-semibold light:text-unag-dark-green dark:text-white">
                 {t.badge}
               </p>

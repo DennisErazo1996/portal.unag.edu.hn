@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ShieldCheck, X } from "lucide-react";
 
 const COOKIE_NAME = "dasaace_popup_shown";
 const AUDIT_END_DATE = new Date(2026, 8, 25, 23, 59, 59);
@@ -124,7 +124,7 @@ const PopUpDasaace = () => {
           <div className="relative p-4 sm:p-5">
             
             <div className="inline-flex items-center gap-2 rounded-full bg-unag-green/10 px-4 py-2 backdrop-blur-sm">
-              <div className="h-2.5 w-2.5 rounded-full bg-unag-green animate-pulse" />
+              <ShieldCheck className="h-4 w-4 text-unag-green" />
               <span className="text-xs font-bold uppercase tracking-[0.24em] text-unag-dark-green dark:text-unag-yellow">
                 DASAACE
               </span>

@@ -3,10 +3,11 @@ export const prerender = false;
 
 import { getAllComunicados } from '@/lib/strapi-comunicados';
 import Layout from '@/layouts/main.astro';
-import { MoveRight, Calendar, Tag, Star } from '@lucide/astro';
+import { MoveRight, Calendar, Tag, Bookmark, SearchX } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import bgComunicados from '@/assets/img/bg-comunicados.jpg';
 import categoryColors from '@/consts/category-colors';
+import CategoryFilter from '@/components/react/CategoryFilter';
 
 const comunicados = (await getAllComunicados()).sort(
   (a: any, b: any) => {
@@ -18,6 +19,9 @@ const comunicados = (await getAllComunicados()).sort(
   }
 );
 
+// Cantidad de comunicados visibles al inicio y por cada "Cargar más"
+const PAGE_SIZE = 9;
+
 const content = {
   title: "Comunicados | UNAG",
 };
@@ -25,7 +29,7 @@ const content = {
 
 <Layout content={content}>
   <!-- Hero Header -->
-  <div class="relative h-[60vh] w-full overflow-hidden">
+  <div class="relative h-[40vh] min-h-[340px] w-full overflow-hidden">
     <div class="absolute inset-0">
       <Image 
         src={bgComunicados}
@@ -36,11 +40,11 @@ const content = {
       <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80"></div>
     </div>
 
-    <div class="relative h-full flex flex-col justify-center items-center text-center mt-10">
+    <div class="relative h-full flex flex-col justify-center items-center text-center px-6 pt-28">
       <!-- <p class="flex gap-2 text-white/90 items-center mb-4">
         <MoveRight size={20} /> Noticias y Anuncios
       </p> -->
-      <h1 class="font-extrabold text-white text-4xl lg:text-7xl leading-none mb-2">
+      <h1 class="font-extrabold text-white text-4xl lg:text-6xl leading-none mb-2">
         Comunicados
       </h1>
       <p class="text-white/90 text-sm lg:text-lg max-w-3xl">
@@ -50,7 +54,7 @@ const content = {
   </div>
 
   <!-- Comunicados Grid -->
-  <section class="py-16 px-6 lg:px-20 ">
+  <section class="py-10 px-6 lg:px-20">
     <div class="max-w-7xl mx-auto">
       
       <!-- Filtros -->
@@ -60,41 +64,34 @@ const content = {
           <input 
             type="text" 
             id="search-input"
-            placeholder="Buscar comunicado por nombre..."
-            class="w-full px-4 bg-gray-100 py-3 dark:border-unag-green dark:bg-unag-dark-green/50 dark:focus:border-unag-light-green rounded-lg border border-gray-300 focus:border-unag-green focus:ring-2 focus:ring-unag-green/20 outline-none transition-all"
+            placeholder="Buscar comunicado..."
+            aria-label="Buscar comunicado"
+            class="w-full px-4 bg-white py-3 dark:border-unag-green dark:bg-unag-dark-green dark:focus:border-unag-light-green rounded-lg border border-gray-300 focus:border-unag-green focus:ring-2 focus:ring-unag-green/20 outline-none transition-all"
           />
         </div>
         
         <!-- Filtro por categoría -->
         <div class="md:w-64">
-          <select 
-            id="category-filter"
-            class="w-full dark:bg-unag-dark-green dark:border-unag-green dark:focus:border-unag-light-green px-4 py-3 rounded-lg border border-gray-300 focus:border-unag-green focus:ring-2 focus:ring-unag-green/20 outline-none transition-all bg-white"
-          >
-            <option value="">Todas las categorías</option>
-            {
-              Object.keys(categoryColors).map((category: string) => (
-                <option value={category}>{category}</option>
-              ))
-            }
-            
-          </select>
+          <CategoryFilter client:load categories={Object.keys(categoryColors)} />
         </div>
       </div>
 
       <!-- Grid de comunicados -->
-      <div id="comunicados-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div id="comunicados-grid" data-page-size={PAGE_SIZE} class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {
-          comunicados.map((comunicado : any) => (
+          comunicados.map((comunicado: any, index: number) => (
             <article 
-              class="comunicado-card group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-gray-100 dark:bg-unag-dark-green dark:border-unag-green"
-              data-title={comunicado.data.title.toLowerCase()}
+              class:list={["comunicado-card group relative bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-gray-100 dark:bg-unag-dark-green dark:border-unag-green focus-within:ring-2 focus-within:ring-unag-green", { hidden: index >= PAGE_SIZE }]}
+              data-search={`${comunicado.data.title} ${comunicado.data.description ?? ''}`}
               data-category={comunicado.data.category}
+              data-featured={comunicado.data.featured ? 'true' : undefined}
             >
               <div class={`h-40 relative overflow-hidden`}>
                 <img
                   src={comunicado.data.image || '/img/bg-comunicado.jpg'}
-                  alt={comunicado.data.title}
+                  alt=""
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
                   class="absolute inset-0 h-full w-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-br from-unag-green/20 to-unag-dark-green/40" />
@@ -106,8 +103,9 @@ const content = {
                 </div>
                 {comunicado.data.featured && (
                   <div class="absolute top-3 right-3">
-                    <span class="px-2.5 py-1 flex items-center gap-2 rounded-full bg-unag-yellow text-unag-dark-green text-xs font-bold shadow-lg">
-                      <Star size={12} /> Destacado
+                    <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-xs font-semibold">
+                      <Bookmark size={16} fill="currentColor" />
+                      Destacado
                     </span>
                   </div>
                 )}
@@ -126,33 +124,45 @@ const content = {
                 </div>
                 
                 <h2 class="text-lg font-bold text-unag-dark-green dark:text-white group-hover:text-unag-green transition-colors line-clamp-2 mb-2">
-                  {comunicado.data.title}
+                  <a
+                    href={`/comunicados/${comunicado.id}`}
+                    class="outline-none after:absolute after:inset-0 after:content-['']"
+                  >
+                    {comunicado.data.title}
+                  </a>
                 </h2>
                 
                 <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 mb-4">
                   {comunicado.data.description}
                 </p>
                 
-                <a 
-                  href={`/comunicados/${comunicado.id}`}
-                  class="inline-flex items-center gap-2 text-sm text-unag-green font-semibold hover:gap-3 transition-all duration-300"
+                <span
+                  aria-hidden="true"
+                  class="inline-flex items-center gap-2 text-sm text-unag-green font-semibold group-hover:gap-3 transition-all duration-300"
                 >
                   Leer más
                   <MoveRight size={16} />
-                </a>
+                </span>
               </div>
             </article>
           ))
         }
       </div>
 
-      
-      <div id="no-results" class="hidden text-center py-12">
-        <div class="inline-block p-8 bg-white rounded-2xl shadow-lg">
-          <div class="text-6xl mb-4">🔍</div>
-          <h3 class="text-2xl font-bold text-unag-dark-green mb-2">No se encontraron comunicados</h3>
-          <p class="text-gray-600">Intenta con otros términos de búsqueda o categoría</p>
-        </div>
+      <div class="mt-10 text-center">
+        <button
+          type="button"
+          id="load-more"
+          class:list={["px-6 py-3 rounded-lg border border-unag-green text-unag-green font-semibold hover:bg-unag-green hover:text-white transition-colors cursor-pointer", { hidden: comunicados.length <= PAGE_SIZE }]}
+        >
+          Cargar más
+        </button>
+      </div>
+
+      <div id="no-results" role="status" class:list={["text-center py-12", { hidden: comunicados.length > 0 }]}>
+        <SearchX size={40} class="mx-auto mb-4 text-unag-green" />
+        <h2 class="text-xl font-bold text-unag-dark-green dark:text-white mb-2">No se encontraron comunicados</h2>
+        <p class="text-gray-600 dark:text-gray-300">Intenta con otros términos de búsqueda o categoría</p>
       </div>
 
     </div>
@@ -160,44 +170,71 @@ const content = {
 </Layout>
 
 <script>
-  
+  import type { CategoryChange } from '@/components/react/CategoryFilter';
+
   const searchInput = document.getElementById('search-input') as HTMLInputElement;
-  const categoryFilter = document.getElementById('category-filter') as HTMLSelectElement;
   const comunicadosGrid = document.getElementById('comunicados-grid') as HTMLElement;
   const noResults = document.getElementById('no-results') as HTMLElement;
-  const comunicadoCards = document.querySelectorAll('.comunicado-card') as NodeListOf<HTMLElement>;
+  const loadMore = document.getElementById('load-more') as HTMLButtonElement;
 
-  function filterComunicados() {
-    const searchTerm = searchInput.value.toLowerCase();
-    const selectedCategory = categoryFilter.value;
-    let visibleCount = 0;
+  // Ignora mayúsculas y tildes: "graduacion" encuentra "Graduación"
+  const normalize = (text: string) =>
+    text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-    comunicadoCards.forEach(card => {
-      const title = card.dataset.title || '';
-      const category = card.dataset.category || '';
+  const cards = Array.from(
+    comunicadosGrid.querySelectorAll<HTMLElement>('.comunicado-card'),
+    (element) => ({
+      element,
+      text: normalize(element.dataset.search ?? ''),
+      category: element.dataset.category ?? '',
+      featured: element.dataset.featured === 'true',
+    })
+  );
 
-      const matchesSearch = title.includes(searchTerm);
-      const matchesCategory = selectedCategory === '' || category === selectedCategory;
+  const pageSize = Number(comunicadosGrid.dataset.pageSize);
+  let limit = pageSize;
+  let category = '';
+  let featuredOnly = false;
 
-      if (matchesSearch && matchesCategory) {
-        card.style.display = 'block';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
+  function render() {
+    const term = normalize(searchInput.value);
+    let matches = 0;
+
+    cards.forEach((card) => {
+      const isMatch =
+        card.text.includes(term) &&
+        (category === '' || card.category === category) &&
+        (!featuredOnly || card.featured);
+      if (isMatch) matches++;
+      card.element.classList.toggle('hidden', !isMatch || matches > limit);
     });
 
-  
-    if (visibleCount === 0) {
-      noResults.classList.remove('hidden');
-      comunicadosGrid.classList.add('hidden');
-    } else {
-      noResults.classList.add('hidden');
-      comunicadosGrid.classList.remove('hidden');
-    }
+    noResults.classList.toggle('hidden', matches > 0);
+    loadMore.classList.toggle('hidden', matches <= limit);
   }
 
-  
-  searchInput.addEventListener('input', filterComunicados);
-  categoryFilter.addEventListener('change', filterComunicados);
+  function resetAndRender() {
+    limit = pageSize;
+    render();
+  }
+
+  searchInput.addEventListener('input', resetAndRender);
+  document.addEventListener('category-change', (event) => {
+    ({ category, featured: featuredOnly } = (event as CustomEvent<CategoryChange>).detail);
+    resetAndRender();
+  });
+
+  loadMore.addEventListener('click', () => {
+    const previouslyHidden = cards.filter((card) => card.element.classList.contains('hidden'));
+    limit += pageSize;
+    render();
+    // Lleva el foco al primer comunicado recién mostrado
+    previouslyHidden
+      .find((card) => !card.element.classList.contains('hidden'))
+      ?.element.querySelector('a')
+      ?.focus({ preventScroll: true });
+  });
+
+  // El navegador puede restaurar la búsqueda al volver atrás
+  render();
 </script>

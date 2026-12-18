@@ -3,7 +3,7 @@ export const prerender = false;
 
 import { getComunicadoBySlug } from '@/lib/strapi-comunicados';
 import Layout from '@/layouts/main.astro';
-import { Calendar, Tag, ArrowLeft, Download, FileText, Star } from '@lucide/astro';
+import { Calendar, Tag, ArrowLeft, Download, FileText, Bookmark, Mail, MapPin } from '@lucide/astro';
 import categoryColors from '@/consts/category-colors';
 
 import bgComunicadoDetalle from '@/assets/img/bg-comunicado-detalle.webp';
@@ -50,14 +50,15 @@ const hasAttachments = comunicado.data.attachments && comunicado.data.attachment
       </a>
 
       <!-- Tags -->
-      <div class="flex flex-wrap gap-3 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <span class={`px-3 py-1 rounded-full text-white text-sm font-bold ${categoryColors[comunicado.data.category]}`}>
           <Tag size={16} class="inline mr-1" />
           {comunicado.data.category}
         </span>
         {comunicado.data.featured && (
-          <span class="px-3 py-1 rounded-full flex items-center gap-2 bg-unag-yellow text-unag-dark-green text-sm font-bold">
-            <Star size={16} /> Destacado
+          <span class="flex items-center gap-1.5 text-white text-sm font-semibold drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+            <Bookmark size={18} fill="currentColor" />
+            Destacado
           </span>
         )}
       </div>
@@ -194,16 +195,36 @@ const hasAttachments = comunicado.data.attachments && comunicado.data.attachment
           </div>
 
           <!-- Footer Info -->
-          <div class="mt-12 p-6 text-sm bg-unag-light-gray dark:bg-unag-dark-green rounded-2xl">
-            <h3 class="font-bold text-unag-dark-green dark:text-white mb-2">¿Necesitas más información?</h3>
-            <p class="text-gray-700 dark:text-white mb-4">
-              Para consultas adicionales, comunícate con nosotros:
-            </p>
-            <div class="flex flex-col gap-2 text-gray-700 dark:text-white">
-              <p>📧 Email: info@unag.edu.hn</p>
-              <!-- <p>📞 Teléfono: +504 2799-4500</p> -->
-              <p>📍 Catacamas, Olancho, Honduras</p>
+          <div class="mt-12 p-6 lg:p-8 text-sm bg-unag-light-gray dark:bg-unag-dark-green rounded-2xl border-l-4 border-unag-green flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 class="text-base font-bold text-unag-dark-green dark:text-white mb-1">¿Necesitas más información?</h3>
+              <p class="text-gray-700 dark:text-white">
+                Para consultas adicionales, comunícate con nosotros.
+              </p>
             </div>
+
+            <ul class="flex flex-col gap-3 text-gray-700 dark:text-white">
+              <li>
+                <a
+                  href="mailto:info@unag.edu.hn"
+                  class="group/contact inline-flex items-center gap-3 hover:text-unag-green transition-colors"
+                >
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-unag-green text-white">
+                    <Mail size={18} />
+                  </span>
+                  info@unag.edu.hn
+                </a>
+              </li>
+
+              <!-- <li class="flex items-center gap-3">Teléfono: +504 2799-4500</li> -->
+
+              <li class="inline-flex items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-unag-green text-white">
+                  <MapPin size={18} />
+                </span>
+                Catacamas, Olancho, Honduras
+              </li>
+            </ul>
           </div>
         </div>
 

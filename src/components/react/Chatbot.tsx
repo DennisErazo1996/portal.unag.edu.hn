@@ -269,7 +269,7 @@ export default function Chatbot() {
         </div>
 
         {/* Messages Area */}
-        <div className="h-[400px] md:h-[500px] overflow-y-auto p-4 bg-zinc-50 dark:bg-zinc-950/50 flex flex-col gap-3 scroll-smooth">
+        <div data-lenis-prevent className="h-[400px] md:h-[500px] overflow-y-auto p-4 bg-zinc-50 dark:bg-zinc-950/50 flex flex-col gap-3 scroll-smooth">
           {messages.map((msg, idx) => (
             <div
               key={idx}

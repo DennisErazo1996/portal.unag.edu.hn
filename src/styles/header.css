@@ -1,45 +1,59 @@
+/* Solo se animan transform, opacity y color: no recalculan el layout durante el scroll */
 #header-section {
-  background: transparent;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --topbar-height: 0px; /* La mide header.astro */
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-#header-section.scrolled {
-  backdrop-filter: blur(8px);
+/* Efecto glass que se desvanece hacia abajo. Va en una capa aparte para que
+   la máscara no recorte los submenús */
+#header-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -32px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
   -webkit-backdrop-filter: blur(8px);
-  
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 56px);
+  mask-image: linear-gradient(to top, transparent, #000 56px);
+  transition: opacity 0.3s ease;
 }
 
-header {
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: translateY(0);
+#header-section.scrolled::before {
   opacity: 1;
+}
+
+/* En móvil el logo es blanco y necesita un tinte oscuro para leerse */
+@media (width < 64rem) {
+  #header-section::before {
+    background-color: color-mix(in srgb, var(--color-unag-dark-green) 70%, transparent);
+  }
+}
+
+/* Sube todo el bloque para ocultar la barra superior y dejar visible el menú */
+#header-section.collapsed {
+  transform: translateY(calc(var(--topbar-height) * -1));
+}
+
+#header-section > header {
+  transition: opacity 0.3s ease;
+}
+
+#header-section.collapsed > header {
+  opacity: 0;
+}
+
+/* También limita los encabezados de página (header-bg-pages, header-simple) */
+header {
   max-height: 500px;
   overflow: hidden;
 }
 
-header.hide-header {
-  transform: translateY(-100%);
-  opacity: 0;
-  max-height: 0;
-  margin-bottom: 0;
-}
-
-header.show-header {
-  transform: translateY(0);
-  opacity: 1;
-  max-height: 500px;
-  animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
-    max-height: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-    max-height: 500px;
+@media (prefers-reduced-motion: reduce) {
+  #header-section,
+  #header-section::before,
+  #header-section > header {
+    transition: none;
   }
 }

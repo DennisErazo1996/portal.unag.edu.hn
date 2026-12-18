@@ -9,7 +9,7 @@ import DrawerNavigation from '@/components/astro/navigation/drawer-navigation.as
 
 ---
 
-<section id="header-section" class="text-[12px] z-10 fixed w-full transition-all duration-300">
+<section id="header-section" class="text-[12px] z-10 fixed w-full">
   <header class="flex flex-col lg:flex-row justify-between w-full">
 
     <div class="flex bg-unag-dark-green text-white w-full lg:w-fit h-fit py-2 px-3 gap-4">
@@ -66,36 +66,34 @@ import DrawerNavigation from '@/components/astro/navigation/drawer-navigation.as
 <DrawerNavigation />
  
 <script>
-  const headerSection = document.querySelector('#header-section');
-  const header = document.querySelector('header');
-  let lastScrollY = window.scrollY;
+  const headerSection = document.querySelector<HTMLElement>('#header-section');
+  const topbar = headerSection?.querySelector<HTMLElement>(':scope > header');
 
-  window.addEventListener('scroll', () => {
-    const scrollY = window.scrollY;
-    
-    if (scrollY > 50) {
-      headerSection?.classList.add('scrolled');
-    } else {
-      headerSection?.classList.remove('scrolled');
-    }
+  if (headerSection && topbar) {
+    let lastScrollY = window.scrollY;
 
-    
-    const scrollDiff = Math.abs(scrollY - lastScrollY);
-    if (scrollDiff > 5 && scrollY > 100) {
-      if(scrollY > lastScrollY) {
-        
-        header?.classList.add('hide-header');
-        header?.classList.remove('show-header');
-        headerSection?.classList.add('collapsed');
-      } else {
-       
-        header?.classList.remove('hide-header');
-        header?.classList.add('show-header');
-        headerSection?.classList.remove('collapsed');
+    // El CSS usa esta altura para saber cuánto subir el bloque
+    new ResizeObserver(() => {
+      headerSection.style.setProperty('--topbar-height', `${topbar.offsetHeight}px`);
+    }).observe(topbar);
+
+    const update = () => {
+      const scrollY = window.scrollY;
+
+      headerSection.classList.toggle('scrolled', scrollY > 50);
+
+      if (scrollY <= 100) {
+        headerSection.classList.remove('collapsed');
+        lastScrollY = scrollY;
+      } else if (Math.abs(scrollY - lastScrollY) > 5) {
+        // lastScrollY solo avanza al superar el umbral: el scroll suave
+        // se mueve pocos píxeles por evento
+        headerSection.classList.toggle('collapsed', scrollY > lastScrollY);
+        lastScrollY = scrollY;
       }
-    }
-    
-    lastScrollY = scrollY;
-  });
-</script>
+    };
 
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

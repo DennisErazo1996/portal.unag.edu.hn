@@ -11,7 +11,7 @@ const carreras = [
     imagen: "/img/carreras/bg-ing-gestion-integral-recursos-naturales.webp",
     link: "/carreras/ingenieria-gestion-integral-recursos-naturales/",
     icono: "Trees",
-    sedes: ["Catacamas", "Tomalá"],
+    sedes: ["Catacamas", "Tomalá", "Mistruck"],
   },
   {
     nombre: "Ingeniería en Tecnología Alimentaria",
@@ -46,14 +46,14 @@ const carreras = [
     imagen: "/img/carreras/bg-economia-social-agraria.webp",
     link: "/carreras/licenciatura-en-economia-social-agraria/",
     icono: "ChartLine",
-    sedes: ["Catacamas"],
+    sedes: ["Catacamas", "Mistruck"],
   },
   {
     nombre: "Ingeniería en Agroexportación",
     imagen: "/img/carreras/bg-ing-agroexportacion.webp",
     link: "/carreras/ingenieria-en-agroexportacion/",
     icono: "Ship",
-    sedes: ["Comayagua", "Catacamas"],
+    sedes: ["Comayagua"],
   },
 ];
 
